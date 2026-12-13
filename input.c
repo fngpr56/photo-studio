@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h>
+#include <limits.h>
 #include <ctype.h>
 
 /* Read a complete line. */
@@ -17,7 +17,7 @@ int readLine(char prompt[], char result[], int maxLength)
     if (fgets(buffer, sizeof(buffer), stdin) == NULL)
     {
         printf("Input ended.\n");
-        exit(0);
+        return CANCEL;
     }
 
     length = (int)strlen(buffer);
@@ -61,7 +61,10 @@ int readInt(char prompt[], int minimum, int maximum)
 
     while (1)
     {
-        if (!readLine(prompt, input, INPUT_LENGTH))
+        int result = readLine(prompt, input, INPUT_LENGTH);
+        if (result == CANCEL)
+            return CANCEL;
+        if (!result)
             continue;
 
         number = 0;
@@ -74,7 +77,13 @@ int readInt(char prompt[], int minimum, int maximum)
 
         while (input[i] >= '0' && input[i] <= '9')
         {
-            number = number * 10 + input[i] - '0';
+            int digit = input[i] - '0';
+            if (number > (INT_MAX - digit) / 10)
+            {
+                valid = 0;
+                break;
+            }
+            number = number * 10 + digit;
             digits++;
             i++;
             if (number > maximum)
@@ -108,7 +117,10 @@ double readPrice(char prompt[], double maximum)
 
     while (1)
     {
-        if (!readLine(prompt, input, INPUT_LENGTH))
+        int result = readLine(prompt, input, INPUT_LENGTH);
+        if (result == CANCEL)
+            return CANCEL;
+        if (!result)
             continue;
 
         euros = 0.0;

@@ -2,6 +2,7 @@
 #define ORDERS_H
 
 #define MAX_ORDERS 100
+#define INITIAL_CAPACITY 2
 #define NAME_LENGTH 50
 
 typedef struct
@@ -17,11 +18,26 @@ typedef struct
 } Order;
 
 
-int createOrder(Order orders[], int count);
+typedef struct
+{
+    Order *items;
+    int count;
+    int capacity;
+    int lastId;
+} Studio;
+
+int createArray(Studio *studio);
+int appendOrder(Studio *studio, const Order *order);
+void freeMemory(Studio *studio);
+long toCents(double amount);
+double calcFinalPrice(double basePrice, int express);
+int findOrderIndex(const Order orders[], int count, int id);
+int validName(const char *surname);
+int createOrder(Studio *studio);
 void completeOrder(Order orders[], int count);
 void payForOrder(Order orders[], int count);
-void showAllOrders(Order orders[], int count);
-void searchOrder(Order orders[], int count);
-void showSummary(Order orders[], int count);
+void showAllOrders(const Order orders[], int count);
+void searchOrder(const Order orders[], int count);
+void showSummary(const Order orders[], int count);
 
 #endif

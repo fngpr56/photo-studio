@@ -1,12 +1,12 @@
 CC = cc
-CFLAGS = -std=c99 -Wall -Wextra -pedantic
+CFLAGS = -std=c11 -Wall -Wextra -pedantic
 CPPFLAGS =
 LDFLAGS =
 LDLIBS =
 
 BUILD_DIR = executions
 TARGET = $(BUILD_DIR)/photo-studio
-SOURCES = main.c input.c orders.c
+SOURCES = main.c input.c orders.c storage.c
 OBJECTS = $(SOURCES:%.c=$(BUILD_DIR)/%.o)
 DEPS = $(OBJECTS:.o=.d)
 

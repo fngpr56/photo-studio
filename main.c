@@ -1,72 +1,60 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "input.h"
 #include "orders.h"
+#include "storage.h"
 
-
-/* Main program */
 int main(void)
 {
-    Order orders[MAX_ORDERS];
-
-    int orderCount = 0;
-    int choice = -1;
-
-    while (choice != 0)
+    Studio studio = {0};
+    if (!createArray(&studio))
     {
-        printf("\n--- PHOTO STUDIO ---\n");
-        printf("1. Create new order\n");
-        printf("2. Show all orders\n");
-        printf("3. Search order by ID\n");
-        printf("4. Mark order as completed\n");
-        printf("5. Pay for order\n");
-        printf("6. Show summary\n");
-        printf("0. Exit\n");
+        fprintf(stderr, "Allocation failed.\n");
+        return EXIT_FAILURE;
+    }
+    if (!loadOrders(&studio))
+    {
+        fprintf(stderr, "Load failed. Original file left untouched.\n");
+        freeMemory(&studio);
+        return EXIT_FAILURE;
+    }
 
-        choice = readInt("Enter choice: ", 0, 6);
-
+    while (!feof(stdin) && !ferror(stdin))
+    {
+        printf("\n--- PHOTO STUDIO ---\n"
+               "1. Create new order\n2. Show all orders\n3. Search order by ID\n"
+               "4. Mark order as completed\n5. Pay for order\n6. Show summary\n"
+               "7. Save now\n0. Exit\n");
+        int choice = readInt("Enter choice: ", 0, 7);
+        if (choice == CANCEL || choice == 0)
+            break;
         switch (choice)
         {
-            case 1:
-                if (orderCount == MAX_ORDERS)
-                {
-                    printf("Order storage is full. No order created.\n");
-                }
-                else
-                {
-                    if (createOrder(orders, orderCount) == 1)
-                    {
-                        orderCount++;
-                        printf("Order created successfully.\n");
-                    }
-                }
-                break;
-
-            case 2:
-                showAllOrders(orders, orderCount);
-                break;
-
-            case 3:
-                searchOrder(orders, orderCount);
-                break;
-
-            case 4:
-                completeOrder(orders, orderCount);
-                break;
-
-            case 5:
-                payForOrder(orders, orderCount);
-                break;
-
-            case 6:
-                showSummary(orders, orderCount);
-                break;
-
-            case 0:
-                printf("Goodbye!\n");
-                break;
+            case 1: createOrder(&studio); break;
+            case 2: showAllOrders(studio.items, studio.count); break;
+            case 3: searchOrder(studio.items, studio.count); break;
+            case 4: completeOrder(studio.items, studio.count); break;
+            case 5: payForOrder(studio.items, studio.count); break;
+            case 6: showSummary(studio.items, studio.count); break;
+            case 7: saveOrders(&studio); break;
         }
     }
 
-    return 0;
+    int status = EXIT_SUCCESS;
+    while (!saveOrders(&studio))
+    {
+        int action = readInt(
+            "1 = retry, 2 = exit without saving, 3 = review orders: ", 1, 3);
+        if (action == 2 || action == CANCEL)
+        {
+            fprintf(stderr, "Exiting without saving.\n");
+            status = EXIT_FAILURE;
+            break;
+        }
+        if (action == 3)
+            showAllOrders(studio.items, studio.count);
+    }
+    freeMemory(&studio);
+    return status;
 }
